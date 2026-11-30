@@ -7,6 +7,7 @@ public class ImportSquashTmRequirement {
 
     private String reference;
     private String name;
+    private int rowNumber;
 
     public ImportSquashTmRequirement() {
     }
@@ -14,6 +15,14 @@ public class ImportSquashTmRequirement {
     public ImportSquashTmRequirement(String reference, String name) {
         this.reference = reference;
         this.name = name;
+    }
+    
+    public int getRowNumber() {
+        return rowNumber;
+    }
+
+    public void setRowNumber(int rowNumber) {
+        this.rowNumber = rowNumber;
     }
 
     public String getReference() {

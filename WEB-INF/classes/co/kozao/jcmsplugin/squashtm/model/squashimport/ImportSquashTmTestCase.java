@@ -12,6 +12,7 @@ public class ImportSquashTmTestCase {
 	private String name;
 
 	private List<ImportSquashTmTestStep> steps;
+	private int rowNumber;
 
 	public ImportSquashTmTestCase() {
 		this.steps = new ArrayList<>();
@@ -27,6 +28,14 @@ public class ImportSquashTmTestCase {
 		if (step != null) {
 			steps.add(step);
 		}
+	}
+
+	public int getRowNumber() {
+		return rowNumber;
+	}
+
+	public void setRowNumber(int rowNumber) {
+		this.rowNumber = rowNumber;
 	}
 
 	public String getReference() {

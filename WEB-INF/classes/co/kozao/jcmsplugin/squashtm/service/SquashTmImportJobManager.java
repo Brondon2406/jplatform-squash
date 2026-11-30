@@ -112,7 +112,6 @@ public class SquashTmImportJobManager {
 					failedResult.addTechnicalError("Une erreur technique est survenue pendant l'importation : "
 							+ (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
 
-					
 					job.result = failedResult;
 
 					job.progress.finish(false, "Une erreur technique est survenue pendant l'importation.");
@@ -267,7 +266,7 @@ public class SquashTmImportJobManager {
 		try {
 			executor.submit(() -> {
 				try {
-					
+
 					job.analysisId = runAnalysis(temporaryFile, cleanProjectName, authorizationHeader, job.progress);
 
 					job.progress.finish(true, "Analyse terminée.");
@@ -297,19 +296,16 @@ public class SquashTmImportJobManager {
 		return jobId;
 	}
 
-	
 	public String getJobAnalysisId(String jobId) {
 		ImportJob job = jobs.get(jobId);
 		return job == null ? null : job.analysisId;
 	}
 
-	
 	public String getJobError(String jobId) {
 		ImportJob job = jobs.get(jobId);
 		return job == null ? null : job.errorMessage;
 	}
 
-	
 	public ImportSquashTmAnalysis getAnalysis(String analysisId) {
 		cleanupExpiredAnalyses();
 
@@ -349,12 +345,10 @@ public class SquashTmImportJobManager {
 
 		synchronized (pending) {
 
-			
 			if (pendingImports.get(analysisId) != pending) {
 				throw new IOException("Cette analyse a déjà été confirmée ou annulée.");
 			}
 
-			
 			if (pending.getAnalysis().isExistingProject()) {
 
 				if (!pending.getAnalysis().hasActionsToPerform()) {
@@ -370,13 +364,11 @@ public class SquashTmImportJobManager {
 				}
 			}
 
-			
 			if (!pendingImports.remove(analysisId, pending)) {
 				throw new IOException("Cette analyse a déjà été confirmée ou annulée.");
 			}
 		}
 
-		
 		if (pending.getAnalysis().isExistingProject()) {
 
 			try {
@@ -393,7 +385,6 @@ public class SquashTmImportJobManager {
 				throw e;
 			}
 		}
-
 
 		try {
 			return startImport(pending.getTemporaryFile(), pending.getProjectName(), authorizationHeader);
@@ -462,7 +453,6 @@ public class SquashTmImportJobManager {
 
 			synchronized (pending) {
 
-				
 				if (pendingImports.get(analysisId) != pending) {
 					continue;
 				}
@@ -483,13 +473,11 @@ public class SquashTmImportJobManager {
 		}
 	}
 
-	
 	public ImportSquashTmProgress getProgress(String jobId) {
 		ImportJob job = jobs.get(jobId);
 		return job == null ? null : job.progress;
 	}
 
-	
 	public ImportSquashTmResult getResult(String jobId) {
 		ImportJob job = jobs.get(jobId);
 		return job == null ? null : job.result;
@@ -573,19 +561,23 @@ public class SquashTmImportJobManager {
 
 		List<ImportSquashTmComparisonItem> items = analysis.getComparisonItems();
 
-		
 		for (ImportSquashTmComparisonItem item : items) {
 			item.setSelectedAction(ImportSquashTmComparisonItem.ACTION_IGNORE);
 		}
 
-		
+		for (ImportSquashTmComparisonItem item : items) {
+
+			if (item != null && ImportSquashTmComparisonItem.STATUS_EXCEL_ONLY.equals(item.getStatus())) {
+				item.setSelectedAction(ImportSquashTmComparisonItem.ACTION_CREATE);
+			}
+		}
+
 		if (selectedComparisonIndexes == null || selectedComparisonIndexes.trim().isEmpty()) {
 			return;
 		}
 
 		Set<Integer> selectedIndexes = new LinkedHashSet<>();
 
-		
 		String[] values = selectedComparisonIndexes.split(",", -1);
 
 		for (String value : values) {
@@ -611,14 +603,13 @@ public class SquashTmImportJobManager {
 			}
 		}
 
-		
 		for (Integer index : selectedIndexes) {
 
 			ImportSquashTmComparisonItem item = items.get(index);
 
 			if (ImportSquashTmComparisonItem.STATUS_EXCEL_ONLY.equals(item.getStatus())) {
 
-				item.setSelectedAction(ImportSquashTmComparisonItem.ACTION_CREATE);
+				continue;
 
 			} else if (ImportSquashTmComparisonItem.STATUS_RENAME.equals(item.getStatus())) {
 

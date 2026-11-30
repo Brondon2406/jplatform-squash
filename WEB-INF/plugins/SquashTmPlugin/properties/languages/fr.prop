@@ -110,6 +110,7 @@ jcmsplugin.squashtm.app.import.analysis.detected-lines: Lignes détectées
 jcmsplugin.squashtm.app.import.analysis.valid-lines: Lignes valides
 jcmsplugin.squashtm.app.import.analysis.anomalous-lines: Lignes anormales
 jcmsplugin.squashtm.app.import.analysis.duplicate-lines: Doublons détectés
+jcmsplugin.squashtm.app.import.analysis.proposed-creations: Créations proposées
 jcmsplugin.squashtm.app.import.analysis.validity-rate: Taux de validité :
 jcmsplugin.squashtm.app.import.analysis.inconsistencies: Incohérences détectées
 jcmsplugin.squashtm.app.import.analysis.no-inconsistencies: Aucune incohérence détectée.
@@ -157,9 +158,8 @@ jcmsplugin.squashtm.app.import.analysis.comparison.different: Différent
 jcmsplugin.squashtm.app.import.analysis.comparison.squash-only: Présent uniquement dans Squash TM
 
 # Comparaison avec Squash TM
-jcmsplugin.squashtm.app.import.analysis.comparison.selection-description: Vérifiez les modifications proposées avant de lancer l'importation. Cochez les créations et les modifications que vous souhaitez appliquer dans Squash TM.
-jcmsplugin.squashtm.app.import.analysis.comparison.selection-required: Aucun élément sélectionné : cochez au moins un élément à créer ou à renommer.
-jcmsplugin.squashtm.app.import.analysis.comparison.rename-proposed: Modification proposé
+jcmsplugin.squashtm.app.import.analysis.comparison.selection-description: Vérifiez les modifications proposées avant de lancer l'importation. Cochez les modifications que vous souhaitez appliquer dans Squash TM. Les nouvelles données seront importées automatiquement.
+jcmsplugin.squashtm.app.import.analysis.comparison.rename-proposed: Modification
 jcmsplugin.squashtm.app.import.analysis.comparison.creation-proposed: Création proposée
 jcmsplugin.squashtm.app.import.analysis.comparison.original-name: Ancien nom
 jcmsplugin.squashtm.app.import.analysis.comparison.new-name: Nouveau nom
@@ -169,6 +169,16 @@ jcmsplugin.squashtm.app.import.analysis.comparison.filter.data: Données
 jcmsplugin.squashtm.app.import.analysis.comparison.filter.state: État
 jcmsplugin.squashtm.app.import.analysis.comparison.filter.all: Tous
 jcmsplugin.squashtm.app.import.analysis.comparison.filter.select-all: Tout Sélectionner
+jcmsplugin.squashtm.app.import.analysis.comparison.column.select: Sélection
+jcmsplugin.squashtm.app.import.analysis.comparison.column.line: N° ligne
+jcmsplugin.squashtm.app.import.analysis.comparison.column.state: État
+jcmsplugin.squashtm.app.import.analysis.comparison.column.type: Type
+jcmsplugin.squashtm.app.import.analysis.comparison.column.data: Donnée
+jcmsplugin.squashtm.app.import.analysis.comparison.column.path: Chemin squash TM
+jcmsplugin.squashtm.app.import.analysis.comparison.column.old-data: Données de Squash TM (anciennes données)
+jcmsplugin.squashtm.app.import.analysis.comparison.column.new-data: Données du Fichier (nouvelles données)
+jcmsplugin.squashtm.app.import.analysis.comparison.step.action: Action
+jcmsplugin.squashtm.app.import.analysis.comparison.step.expected-result: Résultat attendu
 
 # Export Projets
 jcmsplugin.squashtm.app.export.intro.title: Projets disponibles dans Squash TM

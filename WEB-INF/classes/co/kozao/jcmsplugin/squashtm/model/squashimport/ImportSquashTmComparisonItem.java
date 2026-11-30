@@ -48,6 +48,7 @@ public class ImportSquashTmComparisonItem {
 
 	
 	private List<String> differences = new ArrayList<>();
+	private int rowNumber;
 
 	public ImportSquashTmComparisonItem() {
 	}
@@ -61,6 +62,51 @@ public class ImportSquashTmComparisonItem {
 		this.elementPath = elementPath;
 		this.status = status;
 		this.squashId = squashId;
+	}
+
+	private String squashAction;
+	private String excelAction;
+	private String squashExpectedResult;
+	private String excelExpectedResult;
+
+	public String getSquashAction() {
+		return squashAction;
+	}
+
+	public void setSquashAction(String squashAction) {
+		this.squashAction = squashAction;
+	}
+
+	public String getExcelAction() {
+		return excelAction;
+	}
+
+	public void setExcelAction(String excelAction) {
+		this.excelAction = excelAction;
+	}
+
+	public String getSquashExpectedResult() {
+		return squashExpectedResult;
+	}
+
+	public void setSquashExpectedResult(String squashExpectedResult) {
+		this.squashExpectedResult = squashExpectedResult;
+	}
+
+	public String getExcelExpectedResult() {
+		return excelExpectedResult;
+	}
+
+	public void setExcelExpectedResult(String excelExpectedResult) {
+		this.excelExpectedResult = excelExpectedResult;
+	}
+
+	public int getRowNumber() {
+		return rowNumber;
+	}
+
+	public void setRowNumber(int rowNumber) {
+		this.rowNumber = rowNumber;
 	}
 
 	public String getComparisonKey() {

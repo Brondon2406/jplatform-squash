@@ -237,9 +237,6 @@ public class SquashTmImportManager {
 	/**
 	 * Recherche un sous-dossier direct par son nom.
 	 *
-	 * Selon le noeud, Squash TM place les sous-dossiers dans "folders" ou dans
-	 * "children" : les deux propriétés sont donc examinées.
-	 *
 	 * @param parent     noeud parent (projet ou dossier)
 	 * @param folderName nom recherché
 	 * @return le dossier trouvé ou null
@@ -291,10 +288,6 @@ public class SquashTmImportManager {
 	/**
 	 * Retourne l'identifiant du dossier ciblé en créant les dossiers manquants.
 	 *
-	 * Le premier niveau est rattaché au projet ("project"). Les niveaux suivants
-	 * doivent être rattachés au dossier parent (type "requirement-folder" ou
-	 * "test-case-folder"), sinon Squash TM cherche un projet portant l'identifiant
-	 * du dossier parent.
 	 */
 	private long ensureTargetedFolder(JsonElement tree, String folderPath, String folderType) throws IOException {
 
@@ -1813,6 +1806,7 @@ public class SquashTmImportManager {
 										ImportSquashTmComparisonItem.STATUS_EXCEL_ONLY, 0);
 
 								item.setParentSquashId(testCaseId != null ? testCaseId : 0);
+								item.setRowNumber(excelStep.getRowNumber());
 
 								if (i < squashSteps.size()) {
 
@@ -1841,11 +1835,15 @@ public class SquashTmImportManager {
 									}
 
 									if (!sameAction) {
+										item.setSquashAction(normalizeStepText(squashAction));
+										item.setExcelAction(excelStep.getAction().trim());
 										item.addDifference("Action (Squash TM) : " + normalizeStepText(squashAction));
 										item.addDifference("Action (Excel) : " + excelStep.getAction().trim());
 									}
 
 									if (!sameExpected) {
+										item.setSquashExpectedResult(normalizeStepText(squashExpected));
+										item.setExcelExpectedResult(excelStep.getExpectedResult().trim());
 										item.addDifference(
 												"Résultat attendu (Squash TM) : " + normalizeStepText(squashExpected));
 										item.addDifference(
@@ -1965,9 +1963,6 @@ public class SquashTmImportManager {
 	/**
 	 * Propose un renommage uniquement lorsqu'un seul élément Excel et un seul
 	 * élément Squash TM sont absents au même niveau hiérarchique.
-	 *
-	 * Les dossiers ne sont pas renommés par cette méthode. Seuls les noms des
-	 * exigences et des cas de test sont concernés.
 	 */
 	private void addRenameCandidates(List<ImportSquashTmComparisonItem> excelOnly,
 			List<ImportSquashTmComparisonItem> squashOnly, ImportSquashTmAnalysis analysis) {
@@ -2308,7 +2303,7 @@ public class SquashTmImportManager {
 								LOGGER.debug("[EXCEL DEBUG] EXIGENCE = " + path);
 
 								addExcelElement(items, ImportSquashTmComparisonItem.TYPE_REQUIREMENT, requirementName,
-										path);
+										path, requirement.getRowNumber());
 							}
 						}
 
@@ -2324,7 +2319,8 @@ public class SquashTmImportManager {
 								String path = featurePath + "/" + testCaseName;
 								LOGGER.debug("[EXCEL DEBUG] CAS DE TEST = " + path);
 
-								addExcelElement(items, ImportSquashTmComparisonItem.TYPE_TEST_CASE, testCaseName, path);
+								addExcelElement(items, ImportSquashTmComparisonItem.TYPE_TEST_CASE, testCaseName, path,
+										testCase.getRowNumber());
 							}
 						}
 					}
@@ -2337,16 +2333,18 @@ public class SquashTmImportManager {
 
 		String name = path.substring(path.lastIndexOf('/') + 1);
 
-		addExcelElement(items, folderType, name, path);
+		addExcelElement(items, folderType, name, path, 0);
 	}
 
 	private void addExcelElement(Map<String, ImportSquashTmComparisonItem> items, String type, String name,
-			String path) {
+			String path, int rowNumber) {
 
 		String key = buildComparisonKey(type, path);
 
 		ImportSquashTmComparisonItem item = new ImportSquashTmComparisonItem(key, type, name, path,
 				ImportSquashTmComparisonItem.STATUS_EXCEL_ONLY, 0);
+
+		item.setRowNumber(rowNumber);
 
 		items.put(key, item);
 

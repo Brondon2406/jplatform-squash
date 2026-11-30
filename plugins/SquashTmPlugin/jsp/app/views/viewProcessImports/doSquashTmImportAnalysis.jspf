@@ -57,6 +57,13 @@
 	        <%= squashTmImportHandler.getImportAnalysis() != null ? squashTmImportHandler.getImportAnalysis().getDuplicateLineCount() : 0 %>
 	      </strong>
     </div>
+    
+    <div class="squashtm-analysis-stat-card">
+      <span> <%= glp("jcmsplugin.squashtm.app.import.analysis.proposed-creations") %> </span>
+	      <strong id="squashTmAnalysisProposedCreations">
+	        <%= squashTmImportHandler.getImportAnalysis() != null ? squashTmImportHandler.getImportAnalysis().getProposedCreationCount() : 0 %>
+	      </strong>
+    </div>
 
 </div>
 
@@ -69,11 +76,48 @@
   </div>
   
   
+  <div class="squashtm-analysis-inconsistencies">
+    <h3> <%= glp("jcmsplugin.squashtm.app.import.analysis.inconsistencies") %> </h3>
+   		 <% if (squashTmImportHandler.getImportAnalysis() != null && !squashTmImportHandler.getImportAnalysis() .getInconsistencies().isEmpty()) { %>
+      <ul class="list-group">
+        <% for (String inconsistency : squashTmImportHandler.getImportAnalysis() .getInconsistencies()) { %>
+          <li class="list-group-item">
+            <span class="jalios-icon icomoon-warning"></span>
+            <%= inconsistency %>
+          </li>
+        <% } %>
+      </ul>
+    <% } else { %>
+      <div class="alert alert-success">
+        <%= glp("jcmsplugin.squashtm.app.import.analysis.no-inconsistencies") %>
+      </div>
+    <% } %>
+</div>
+
+  
+<%
+ImportSquashTmResult analysisResult = squashTmImportHandler.getImportResult();
+
+if (analysisResult != null
+        && squashTmImportHandler.getImportJobId() == null
+        && analysisResult.getTechnicalErrors() != null
+        && !analysisResult.getTechnicalErrors().isEmpty()) {
+%>
+<div class="squashtm-analysis-errors">
+    <% for (String analysisError : analysisResult.getTechnicalErrors()) { %>
+        <div class="alert alert-danger squashtm-analysis-alert">
+            <%= analysisError == null ? "" : analysisError.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") %>
+        </div>
+    <% } %>
+</div>
+<% } %>
+  
+  
 <%
 ImportSquashTmAnalysis analysis = squashTmImportHandler.getImportAnalysis();
 %>
 
-<% if (analysis != null && analysis.isExistingProject() && analysis.hasActionsToPerform()) { %>
+<% if (analysis != null && analysis.isExistingProject() && analysis.hasProposedUpdates()) { %>
 
 		<% String allLabel = glp("jcmsplugin.squashtm.app.import.analysis.comparison.filter.all");
 		
@@ -91,7 +135,7 @@ ImportSquashTmAnalysis analysis = squashTmImportHandler.getImportAnalysis();
 		    boolean candidateCreation = ImportSquashTmComparisonItem.STATUS_EXCEL_ONLY.equals(candidate.getStatus());
 		    boolean candidateRename = ImportSquashTmComparisonItem.STATUS_RENAME.equals(candidate.getStatus());
 		
-		    if (!candidateCreation && !candidateRename) {
+		    if (!candidateRename) {
 		        continue;
 		    }
 		
@@ -148,10 +192,6 @@ ImportSquashTmAnalysis analysis = squashTmImportHandler.getImportAnalysis();
    			 <%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.selection-description") %>
 		</div>
 				
-		<div id="squashTmComparisonSelectionError" class="alert alert-warning squashtm-comparison-selection-error" role="alert" style="<%= squashTmImportHandler.isComparisonSelectionError() ? "display:block;" : "display:none;" %>">	
-		    <%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.selection-required") %>
-		</div>
-		
 		<div id="squashTmComparisonFilters" class="squashtm-comparison-filters" data-all-label="<%= allLabel %>">
 
 			    <jalios:field name="squashTmSelectAll" value="false" css="squashtm-filter-select-all">
@@ -175,7 +215,22 @@ ImportSquashTmAnalysis analysis = squashTmImportHandler.getImportAnalysis();
 			    </div>
 		 </div>
 
-        <ul class="list-group">
+        <div class="squashtm-comparison-table-wrapper">
+        <table class="table table-hover squashtm-comparison-table">
+
+            <thead>
+                <tr>
+                    <th class="squashtm-col-select"><span class="sr-only"><%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.column.select") %></span></th>
+                    <th class="squashtm-col-line"><%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.column.line") %></th>
+                    <th class="squashtm-col-status"><%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.column.state") %></th>
+                    <th class="squashtm-col-type"><%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.column.type") %></th>
+                    <th class="squashtm-col-path"><%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.column.path") %></th>
+                    <th class="squashtm-col-old"><%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.column.old-data") %></th>
+                    <th class="squashtm-col-new"><%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.column.new-data") %></th>
+                </tr>
+            </thead>
+
+            <tbody>
 
             <%
             int comparisonIndex = 0;
@@ -183,10 +238,9 @@ ImportSquashTmAnalysis analysis = squashTmImportHandler.getImportAnalysis();
             for (ImportSquashTmComparisonItem item : analysis.getComparisonItems()) {
 
                 int currentIndex = comparisonIndex++;
-                boolean isCreation = ImportSquashTmComparisonItem.STATUS_EXCEL_ONLY.equals(item.getStatus());
                 boolean isRename = ImportSquashTmComparisonItem.STATUS_RENAME.equals(item.getStatus());
 
-                if (!isCreation && !isRename) {
+                if (!isRename) {
                     continue;
                 }
 
@@ -195,133 +249,109 @@ ImportSquashTmAnalysis analysis = squashTmImportHandler.getImportAnalysis();
                 String rowStatus = rowStatusLabels.get(rowPosition) .replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;");
                 String rowType = rowTypeLabels.get(rowPosition) .replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;");
                 rowPosition++;
+
+                String itemName = item.getElementName() == null ? "" : item.getElementName().replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;");
+                String itemOriginalName = item.getOriginalName() == null ? "" : item.getOriginalName().replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;");
+                String itemPath = item.getElementPath() == null ? "" : item.getElementPath().replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;");
+                String itemLine = item.getRowNumber() > 0 ? String.valueOf(item.getRowNumber()) : "—";
+                String stepSquashAction = item.getSquashAction() == null ? null : item.getSquashAction().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+                String stepExcelAction = item.getExcelAction() == null ? null : item.getExcelAction().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+                String stepSquashExpected = item.getSquashExpectedResult() == null ? null : item.getSquashExpectedResult().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+                String stepExcelExpected = item.getExcelExpectedResult() == null ? null : item.getExcelExpectedResult().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
             %>
 
-               <li class="list-group-item squashtm-comparison-row" data-status="<%= rowStatus %>" data-type="<%= rowType %>">
+               <tr class="squashtm-comparison-row" data-status="<%= rowStatus %>" data-type="<%= rowType %>">
 
-                    <div class="squashtm-comparison-item">
+                    <td class="squashtm-col-select">
+                        <input type="checkbox" class="squashtm-comparison-select" value="<%= currentIndex %>" aria-label="<%= itemName %>" />
+                    </td>
 
-                        <label class="squashtm-comparison-selection">
-                            <input type="checkbox" class="squashtm-comparison-select" value="<%= currentIndex %>" />
+                    <td class="squashtm-col-line">
+                        <span class="squashtm-comparison-line-number"><%= itemLine %></span>
+                    </td>
 
-                            <span class="squashtm-comparison-selection-content">
-                                <span class="squashtm-comparison-line">
-                                    <span class="squashtm-comparison-status">
-                                        <% if (isRename && !isStep) { %>
-                                            <span class="label label-warning">
-                                                <%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.rename-proposed") %>
-                                            </span>
-                                        <% } else { %>
-                                            <span class="label label-info">
-                                                <%= isRename ? glp("jcmsplugin.squashtm.app.import.analysis.comparison.update-proposed") : glp("jcmsplugin.squashtm.app.import.analysis.comparison.creation-proposed") %>
-                                            </span>
-                                        <% } %>
-                                    </span>
-
-                                    <% if (isRename && !isStep) { %>
-                                        <span class="squashtm-comparison-name" itle="<%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.original-name") %> : <%= item.getOriginalName() %> → <%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.new-name") %> : <%= item.getElementName() %>">
-                                            <span class="squashtm-comparison-old"><%= item.getOriginalName() %></span>
-                                            <span class="squashtm-comparison-arrow">→</span>
-                                            <strong><%= item.getElementName() %></strong>
-                                        </span>
-                                    <% } else { %>
-                                        <span class="squashtm-comparison-name" title="<%= item.getElementName() %>">
-                                            <strong><%= item.getElementName() %></strong>
-                                        </span>
-                                    <% } %>
-
- 									<span class="squashtm-comparison-type <%= ImportSquashTmComparisonItem.TYPE_REQUIREMENT.equals(type) ? "comparison-type-requirement" :
-    										ImportSquashTmComparisonItem.TYPE_TEST_CASE.equals(type) ? "comparison-type-testcase" : isStep ? "comparison-type-teststep" : "" %>">
-	                                  		 <%
-	
-	                                        if (ImportSquashTmComparisonItem.TYPE_REQUIREMENT_FOLDER.equals(type)) {
-	                                            out.print(glp("jcmsplugin.squashtm.app.import.analysis.comparison.requirement-folder"));
-	
-	                                        } else if (ImportSquashTmComparisonItem.TYPE_TEST_CASE_FOLDER.equals(type)) {
-	                                            out.print(glp("jcmsplugin.squashtm.app.import.analysis.comparison.testcase-folder"));
-	
-	                                        } else if (ImportSquashTmComparisonItem.TYPE_REQUIREMENT.equals(type)) {
-	                                            out.print(glp("jcmsplugin.squashtm.app.import.analysis.comparison.requirement"));
-	
-	                                        } else if (ImportSquashTmComparisonItem.TYPE_TEST_CASE.equals(type)) {
-	                                            out.print(glp("jcmsplugin.squashtm.app.import.analysis.comparison.testcase"));
-	
-	                                        } else if (isStep) {
-	                                            out.print(glp("jcmsplugin.squashtm.app.import.analysis.comparison.teststep"));
-	                                        }
-	                                        %>
-                                    </span>
-
-                                </span>
-
-                                <span class="squashtm-comparison-path" title="<%= item.getElementPath() %>">
-                                    <%= item.getElementPath() %>
-                                </span>
-
-                                <% if (isStep && item.getDifferences() != null && !item.getDifferences().isEmpty()) { %>
-                                    <span class="squashtm-comparison-differences">
-                                        <% for (String difference : item.getDifferences()) { %>
-                                            <span class="squashtm-comparison-difference"><%= difference == null ? "" : difference.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") %></span>
-                                        <% } %>
-                                    </span>
-                                <% } %>
-
+                    <td class="squashtm-col-status">
+                        <% if (isRename && !isStep) { %>
+                            <span class="label label-warning">
+                                <%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.rename-proposed") %>
                             </span>
+                        <% } else { %>
+                            <span class="label label-info">
+                                <%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.update-proposed") %>
+                            </span>
+                        <% } %>
+                    </td>
 
-                        </label>
+                    <td class="squashtm-col-type">
+                        <span class="squashtm-comparison-type <%= ImportSquashTmComparisonItem.TYPE_REQUIREMENT.equals(type) ? "comparison-type-requirement" :
+                                ImportSquashTmComparisonItem.TYPE_TEST_CASE.equals(type) ? "comparison-type-testcase" : isStep ? "comparison-type-teststep" : "" %>">
+                            <%
+                            if (ImportSquashTmComparisonItem.TYPE_REQUIREMENT_FOLDER.equals(type)) {
+                                out.print(glp("jcmsplugin.squashtm.app.import.analysis.comparison.requirement-folder"));
 
-                    </div>
+                            } else if (ImportSquashTmComparisonItem.TYPE_TEST_CASE_FOLDER.equals(type)) {
+                                out.print(glp("jcmsplugin.squashtm.app.import.analysis.comparison.testcase-folder"));
 
-                </li>
+                            } else if (ImportSquashTmComparisonItem.TYPE_REQUIREMENT.equals(type)) {
+                                out.print(glp("jcmsplugin.squashtm.app.import.analysis.comparison.requirement"));
 
-                 <% } %>
+                            } else if (ImportSquashTmComparisonItem.TYPE_TEST_CASE.equals(type)) {
+                                out.print(glp("jcmsplugin.squashtm.app.import.analysis.comparison.testcase"));
 
-            	<li id="squashTmComparisonEmpty" class="list-group-item squashtm-comparison-empty" style="display:none;">
-                <%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.filter.no-result") %>
+                            } else if (isStep) {
+                                out.print(glp("jcmsplugin.squashtm.app.import.analysis.comparison.teststep"));
+                            }
+                            %>
+                        </span>
+                    </td>
 
-            </li>
+                    <td class="squashtm-col-path">
+                        <span class="squashtm-comparison-path" title="<%= itemPath %>"><%= itemPath %></span>
+                    </td>
 
-        </ul>
+                    <td class="squashtm-col-old">
+                        <% if (isStep) { %>
+                            <% if (stepSquashAction != null) { %>
+                                <span class="squashtm-comparison-step-text"><span class="squashtm-comparison-step-label"><%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.step.action") %> :</span> <%= stepSquashAction %></span>
+                            <% } %>
+                            <% if (stepSquashExpected != null) { %>
+                                <span class="squashtm-comparison-step-text"><span class="squashtm-comparison-step-label"><%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.step.expected-result") %> :</span> <%= stepSquashExpected %></span>
+                            <% } %>
+                        <% } else { %>
+                            <span class="squashtm-comparison-name"><%= itemOriginalName %></span>
+                        <% } %>
+                    </td>
+
+                    <td class="squashtm-col-new">
+                        <% if (isStep) { %>
+                            <% if (stepExcelAction != null) { %>
+                                <span class="squashtm-comparison-step-text"><span class="squashtm-comparison-step-label"><%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.step.action") %> :</span> <%= stepExcelAction %></span>
+                            <% } %>
+                            <% if (stepExcelExpected != null) { %>
+                                <span class="squashtm-comparison-step-text"><span class="squashtm-comparison-step-label"><%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.step.expected-result") %> :</span> <%= stepExcelExpected %></span>
+                            <% } %>
+                        <% } else { %>
+                            <span class="squashtm-comparison-name"><strong><%= itemName %></strong></span>
+                        <% } %>
+                    </td>
+
+                </tr>
+
+            <% } %>
+
+                <tr id="squashTmComparisonEmpty" class="squashtm-comparison-empty" style="display:none;">
+                    <td colspan="7">
+                        <%= glp("jcmsplugin.squashtm.app.import.analysis.comparison.filter.no-result") %>
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+        </div>
 
     </div>
 
-<% } %>
-
-  
-<div class="squashtm-analysis-inconsistencies">
-    <h3> <%= glp("jcmsplugin.squashtm.app.import.analysis.inconsistencies") %> </h3>
-   		 <% if (squashTmImportHandler.getImportAnalysis() != null && !squashTmImportHandler.getImportAnalysis() .getInconsistencies().isEmpty()) { %>
-      <ul class="list-group">
-        <% for (String inconsistency : squashTmImportHandler.getImportAnalysis() .getInconsistencies()) { %>
-          <li class="list-group-item">
-            <span class="jalios-icon icomoon-warning"></span>
-            <%= inconsistency %>
-          </li>
-        <% } %>
-      </ul>
-    <% } else { %>
-      <div class="alert alert-success">
-        <%= glp("jcmsplugin.squashtm.app.import.analysis.no-inconsistencies") %>
-      </div>
-    <% } %>
-</div>
-
-  
-<%
-ImportSquashTmResult analysisResult = squashTmImportHandler.getImportResult();
-
-if (analysisResult != null
-        && squashTmImportHandler.getImportJobId() == null
-        && analysisResult.getTechnicalErrors() != null
-        && !analysisResult.getTechnicalErrors().isEmpty()) {
-%>
-<div class="squashtm-analysis-errors">
-    <% for (String analysisError : analysisResult.getTechnicalErrors()) { %>
-        <div class="alert alert-danger squashtm-analysis-alert">
-            <%= analysisError == null ? "" : analysisError.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") %>
-        </div>
-    <% } %>
-</div>
 <% } %>
 
   
@@ -331,7 +361,15 @@ if (analysisResult != null
      	   <%= glp("jcmsplugin.squashtm.app.import.cancel") %>
     </button>
 
-    <button type="submit" id="squashTmConfirmImportButton" class="btn btn-primary">
+<%
+    boolean confirmExistingProject = analysis != null && analysis.isExistingProject();
+    int confirmNewDataCount = analysis != null ? analysis.getProposedCreationCount() : 0;
+    boolean confirmInitiallyDisabled = confirmExistingProject && confirmNewDataCount == 0;
+%>
+    <button type="submit" id="squashTmConfirmImportButton" class="btn btn-primary"
+            data-existing-project="<%= confirmExistingProject %>"
+            data-new-count="<%= confirmNewDataCount %>"
+            <%= confirmInitiallyDisabled ? "disabled=\"disabled\"" : "" %>>
       <span class="jalios-icon icomoon-upload"></span>
           <%= glp("jcmsplugin.squashtm.app.import.analysis.confirm") %>
     </button>

@@ -87,6 +87,38 @@ public class ImportSquashTmAnalysis {
 	public List<ImportSquashTmComparisonItem> getComparisonItems() {
 		return Collections.unmodifiableList(comparisonItems);
 	}
+	
+	public int getProposedCreationCount() {
+
+		int count = 0;
+
+		for (ImportSquashTmComparisonItem item : comparisonItems) {
+
+			if (item != null && ImportSquashTmComparisonItem.STATUS_EXCEL_ONLY.equals(item.getStatus())) {
+				count++;
+			}
+		}
+
+		return count;
+	}
+	
+	public int getProposedUpdateCount() {
+
+		int count = 0;
+
+		for (ImportSquashTmComparisonItem item : comparisonItems) {
+
+			if (item != null && ImportSquashTmComparisonItem.STATUS_RENAME.equals(item.getStatus())) {
+				count++;
+			}
+		}
+
+		return count;
+	}
+
+	public boolean hasProposedUpdates() {
+		return getProposedUpdateCount() > 0;
+	}
 
 	public boolean hasActionsToPerform() {
 

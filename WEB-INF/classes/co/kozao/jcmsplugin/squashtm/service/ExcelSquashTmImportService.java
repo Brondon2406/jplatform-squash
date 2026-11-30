@@ -57,29 +57,23 @@ public class ExcelSquashTmImportService {
 
 	private int duplicateLineCount;
 
-	
 	private final Set<String> seenRows = new HashSet<>();
 
-	
 	private final Set<String> anomalousLines = new HashSet<>();
 
-	
 	private final List<String> inconsistencies = new ArrayList<>();
 
-	
 	private final DataFormatter dataFormatter;
 
 	public ExcelSquashTmImportService() {
 		this(null);
 	}
 
-	
 	public ExcelSquashTmImportService(TemplateMapping injectedMapping) {
 		this.dataFormatter = new DataFormatter();
 		this.injectedMapping = injectedMapping;
 	}
 
-	
 	private void addInconsistency(String message) {
 
 		if (message != null && !message.trim().isEmpty()) {
@@ -88,7 +82,6 @@ public class ExcelSquashTmImportService {
 		}
 	}
 
-	
 	private void addLineInconsistency(Sheet sheet, Row row, String message) {
 
 		addInconsistency(message);
@@ -104,69 +97,56 @@ public class ExcelSquashTmImportService {
 		return new ArrayList<>(inconsistencies);
 	}
 
-	
 	public int getModuleCount() {
 		return moduleCount;
 	}
 
-	
 	public int getSubModuleCount() {
 		return subModuleCount;
 	}
 
-	
 	public int getViewCount() {
 		return viewCount;
 	}
 
-	
 	public int getFeatureCount() {
 		return featureCount;
 	}
 
-	
 	public int getRequirementCount() {
 		return requirementCounter;
 	}
 
-	
 	public int getTestCaseCount() {
 		return testCaseCounter;
 	}
 
-	
 	public int getTestStepCount() {
 		return testStepCount;
 	}
 
-	
 	public int getDetectedLineCount() {
 		return detectedLineCount;
 	}
 
-	
 	public int getValidLineCount() {
 		return validLineCount;
 	}
 
-	
 	public int getAnomalousLineCount() {
 		return anomalousLineCount;
 	}
 
-	
 	public int getDuplicateLineCount() {
 		return duplicateLineCount;
 	}
 
-	
 	public ImportSquashTmAnalysis buildAnalysis(String projectName) {
 
 		return new ImportSquashTmAnalysis(projectName, detectedLineCount, validLineCount, anomalousLineCount,
 				duplicateLineCount, getInconsistencies());
 	}
 
-	
 	public ImportSquashTmData parse(File excelFile, String projectName) throws IOException {
 		return parse(excelFile, projectName, null);
 	}
@@ -186,11 +166,9 @@ public class ExcelSquashTmImportService {
 			throw new IllegalArgumentException("Le nom du projet est obligatoire.");
 		}
 
-		
 		mapping = injectedMapping != null ? injectedMapping
 				: SquashTmTemplateMappingManager.getInstance().getActiveMapping();
 
-		
 		requirementCounter = 0;
 		testCaseCounter = 0;
 
@@ -230,13 +208,12 @@ public class ExcelSquashTmImportService {
 
 			}
 		}
-		
+
 		validLineCount = detectedLineCount - anomalousLineCount;
 
 		return importData;
 	}
 
-	
 	private String buildDuplicateKey(String subModuleName, String viewName, String featureName, String elementValue,
 			String action, String expectedResult, ImportSquashTmSubModule currentSubModule,
 			ImportSquashTmView currentView, ImportSquashTmFeature currentFeature) {
@@ -267,7 +244,6 @@ public class ExcelSquashTmImportService {
 			return;
 		}
 
-		
 		if (mapping.isSheetIgnored(moduleName)) {
 			return;
 		}
@@ -280,7 +256,6 @@ public class ExcelSquashTmImportService {
 
 		ImportSquashTmModule module = new ImportSquashTmModule(moduleName.trim());
 
-		
 		ImportSquashTmSubModule currentSubModule = null;
 		ImportSquashTmView currentView = null;
 		ImportSquashTmFeature currentFeature = null;
@@ -296,7 +271,6 @@ public class ExcelSquashTmImportService {
 				continue;
 			}
 
-
 			String subModuleName = getCellValue(row, columns, TemplateField.SUBMODULE);
 			String viewName = getCellValue(row, columns, TemplateField.VIEW);
 			String featureName = getCellValue(row, columns, TemplateField.FEATURE);
@@ -304,7 +278,6 @@ public class ExcelSquashTmImportService {
 			String action = getCellValue(row, columns, TemplateField.ACTION);
 			String expectedResult = getCellValue(row, columns, TemplateField.EXPECTED_RESULT);
 
-			
 			if (SquashTmUtils.isBlank(subModuleName) && SquashTmUtils.isBlank(viewName)
 					&& SquashTmUtils.isBlank(featureName) && SquashTmUtils.isBlank(elementValue)
 					&& SquashTmUtils.isBlank(action) && SquashTmUtils.isBlank(expectedResult)) {
@@ -314,10 +287,8 @@ public class ExcelSquashTmImportService {
 
 			detectedLineCount++;
 
-			
 			String duplicateKey = buildDuplicateKey(subModuleName, viewName, featureName, elementValue, action,
 					expectedResult, currentSubModule, currentView, currentFeature);
-
 
 			if (!seenRows.add(duplicateKey)) {
 
@@ -327,7 +298,6 @@ public class ExcelSquashTmImportService {
 						+ " : ligne dupliquée détectée.");
 			}
 
-			
 			String effectiveSubModuleName = subModuleName;
 
 			if (SquashTmUtils.isBlank(effectiveSubModuleName) && currentSubModule == null
@@ -344,7 +314,6 @@ public class ExcelSquashTmImportService {
 				currentFeature = null;
 				currentTestCase = null;
 			}
-
 
 			String effectiveViewName = viewName;
 
@@ -373,7 +342,6 @@ public class ExcelSquashTmImportService {
 				currentTestCase = null;
 			}
 
-			
 			String effectiveFeatureName = featureName;
 
 			if (SquashTmUtils.isBlank(effectiveFeatureName) && currentFeature == null && currentView != null
@@ -390,11 +358,9 @@ public class ExcelSquashTmImportService {
 
 				currentFeature = findOrCreateFeature(currentView, effectiveFeatureName);
 
-				
 				currentTestCase = null;
 			}
 
-			
 			if (!SquashTmUtils.isBlank(elementValue)) {
 
 				if (currentFeature == null) {
@@ -407,24 +373,22 @@ public class ExcelSquashTmImportService {
 
 					String elementName = elementValue.trim();
 
-
 					ImportSquashTmRequirement requirement = new ImportSquashTmRequirement(null, elementName);
+					requirement.setRowNumber(row.getRowNum() + 1);
 					requirementCounter++;
 
 					currentFeature.addRequirement(requirement);
 
-					
 					ImportSquashTmTestCase testCase = new ImportSquashTmTestCase(null, elementName);
+					testCase.setRowNumber(row.getRowNum() + 1);
 					testCaseCounter++;
 
 					currentFeature.addTestCase(testCase);
 
-					
 					currentTestCase = testCase;
 				}
 			}
 
-			
 			if (!SquashTmUtils.isBlank(action) || !SquashTmUtils.isBlank(expectedResult)) {
 
 				if (currentTestCase == null) {
@@ -448,20 +412,20 @@ public class ExcelSquashTmImportService {
 				} else {
 
 					ImportSquashTmTestStep step = new ImportSquashTmTestStep(action.trim(), expectedResult.trim());
+					step.setRowNumber(row.getRowNum() + 1);
 
 					currentTestCase.addStep(step);
 					testStepCount++;
 				}
 			}
 		}
-		
+
 		if (!module.getSubModules().isEmpty()) {
 			importData.addModule(module);
 			moduleCount++;
 		}
 	}
 
-	
 	private ImportSquashTmSubModule findOrCreateSubModule(ImportSquashTmModule module, String subModuleName) {
 
 		for (ImportSquashTmSubModule subModule : module.getSubModules()) {
@@ -479,7 +443,6 @@ public class ExcelSquashTmImportService {
 		return subModule;
 	}
 
-	
 	private ImportSquashTmView findOrCreateView(ImportSquashTmSubModule subModule, String viewName) {
 
 		for (ImportSquashTmView view : subModule.getViews()) {
@@ -497,7 +460,6 @@ public class ExcelSquashTmImportService {
 		return view;
 	}
 
-	
 	private ImportSquashTmFeature findOrCreateFeature(ImportSquashTmView view, String featureName) {
 
 		for (ImportSquashTmFeature feature : view.getFeatures()) {
@@ -518,10 +480,6 @@ public class ExcelSquashTmImportService {
 	/**
 	 * Détermine, pour un onglet, la colonne de chaque élément du mapping.
 	 *
-	 * Une colonne est d'abord recherchée par le texte de son en-tête : si le
-	 * template a été réorganisé, le mapping continue de s'appliquer. À défaut
-	 * (en-tête absent ou modifié), la position enregistrée dans le mapping est
-	 * utilisée.
 	 *
 	 * @return les colonnes résolues, ou null si l'onglet ne peut pas être lu
 	 */
@@ -531,7 +489,6 @@ public class ExcelSquashTmImportService {
 
 		Row headerRow = mapping.getHeaderRow() > 0 ? sheet.getRow(mapping.getHeaderRow() - 1) : null;
 
-		
 		Map<String, Integer> headerIndexes = new HashMap<>();
 
 		if (headerRow != null) {
@@ -598,7 +555,6 @@ public class ExcelSquashTmImportService {
 		return columns;
 	}
 
-	
 	private void checkHeaderConformity(Sheet sheet, Row headerRow, TemplateColumnMapping column, String expectedLabel,
 			int index) {
 
@@ -620,7 +576,6 @@ public class ExcelSquashTmImportService {
 				+ column.getTemplateField().getDefaultLabel() + " ». Vérifiez le mapping dans l'administration.");
 	}
 
-	
 	private String getCellValue(Row row, Map<TemplateField, Integer> columns, TemplateField field) {
 
 		Integer columnIndex = columns.get(field);

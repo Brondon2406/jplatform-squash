@@ -65,7 +65,7 @@
 
 .squashtm-analysis-statistics {
 	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-columns: repeat(5, minmax(0, 1fr));
 	gap: 15px;
 	margin-bottom: 25px;
 }
@@ -341,114 +341,97 @@
 
 }
 
-.squashtm-analysis-comparison .list-group {
+/* ==========================================================
+   TABLEAU DES ELEMENTS COMPARES
+   ========================================================== */
 
-	max-height: 400px;
-	overflow-y: auto;
-	overflow-x: hidden;
-	margin-bottom: 0;
+.squashtm-comparison-table-wrapper {
+	max-height: 450px;
+	overflow: auto;
 	border: 1px solid #ddd;
 	border-radius: 4px;
 	background-color: #fff;
-
 }
 
-/* ==========================================================
-   LISTE DES ELEMENTS COMPARES (affichage compact)
-   ========================================================== */
+.squashtm-comparison-table {
+	width: 100%;
+	margin-bottom: 0;
+	font-size: 13px;
+	table-layout: auto;
+}
 
-@comparison-status-width: 140px;
-@comparison-gap: 10px;
+.squashtm-comparison-table>thead>tr>th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding: 8px 10px;
+	border-bottom: 2px solid #ddd;
+	background-color: #f7f7f7;
+	color: #555;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
 
-.squashtm-analysis-comparison .list-group-item {
-	padding: 7px 12px;
+.squashtm-comparison-table>tbody>tr>td {
+	padding: 7px 10px;
+	vertical-align: middle;
 	line-height: 1.4;
 }
 
-.squashtm-comparison-item {
-	display: block;
-}
-
-.squashtm-comparison-selection {
-	display: flex;
-	align-items: flex-start;
-	gap: @comparison-gap;
-	width: 100%;
-	margin: 0;
-	font-weight: normal;
-	cursor: pointer;
-}
-
-.squashtm-comparison-selection>input[type="checkbox"] {
-	flex: 0 0 auto;
-	width: 15px;
-	height: 15px;
-	margin: 3px 0 0;
-	cursor: pointer;
-}
-
-.squashtm-comparison-selection:hover {
+.squashtm-comparison-table>tbody>tr.squashtm-comparison-row:hover {
 	background-color: #fafafa;
 }
 
-.squashtm-comparison-selection-content {
-	display: flex;
-	flex-direction: column;
-	gap: 1px;
-	min-width: 0;
-	flex: 1;
+.squashtm-comparison-table .squashtm-col-select {
+	width: 36px;
+	text-align: center;
 }
 
-.squashtm-comparison-line {
-	display: flex;
-	align-items: center;
-	gap: @comparison-gap;
-	min-width: 0;
+.squashtm-comparison-table .squashtm-col-select input[type="checkbox"] {
+	width: 15px;
+	height: 15px;
+	margin: 0;
+	cursor: pointer;
 }
 
-.squashtm-comparison-status {
-	flex: 0 0 @comparison-status-width;
+.squashtm-comparison-table .squashtm-col-line {
+	width: 80px;
+	text-align: center;
+	white-space: nowrap;
 }
 
-.squashtm-comparison-status .label {
-	display: block;
+.squashtm-comparison-line-number {
+	display: inline-block;
+	min-width: 36px;
+	padding: 1px 8px;
+	border-radius: 10px;
+	background-color: #f0f0f0;
+	color: #555;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.squashtm-comparison-table .squashtm-col-status {
+	width: 150px;
+}
+
+.squashtm-comparison-table .squashtm-col-type {
+	width: 130px;
+}
+
+.squashtm-comparison-table .squashtm-col-status .label {
+	display: inline-block;
 	padding: 3px 6px;
 	font-size: 11px;
 	font-weight: 600;
 	line-height: 1.4;
-	text-align: center;
 	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-
-.squashtm-comparison-name {
-	flex: 1;
-	min-width: 0;
-	color: #333;
-	font-size: 13px;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-
-.squashtm-comparison-name strong {
-	font-weight: 600;
-}
-
-.squashtm-comparison-old {
-	color: #999;
-	text-decoration: line-through;
-}
-
-.squashtm-comparison-arrow {
-	margin: 0 4px;
-	color: #7b1fa2;
 }
 
 .squashtm-comparison-type {
-	flex: 0 0 auto;
-	margin-left: auto;
+	display: inline-block;
 	padding: 1px 9px;
 	border: 1px solid #ddd;
 	border-radius: 10px;
@@ -474,55 +457,46 @@
 	color: #fff;
 }
 
-.squashtm-comparison-path {
-	display: block;
-	margin-left: (@comparison-status-width + @comparison-gap);
+.squashtm-comparison-table .squashtm-col-path {
+	min-width: 160px;
 	color: #888;
-	font-size: 11px;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-
-.squashtm-comparison-differences {
-	display: block;
-	margin: 2px 0 0 (@comparison-status-width + @comparison-gap);
-	color: #555;
 	font-size: 12px;
+	word-break: break-word;
 }
 
-.squashtm-comparison-difference {
+.squashtm-comparison-name {
+	color: #333;
+	word-break: break-word;
+}
+
+.squashtm-comparison-table .squashtm-col-old,
+.squashtm-comparison-table .squashtm-col-new {
+	min-width: 220px;
+	word-break: break-word;
+}
+
+.squashtm-comparison-step-text {
 	display: block;
 	line-height: 1.4;
 }
 
-@media (max-width: 600px) {
-	.squashtm-comparison-line {
-		flex-wrap: wrap;
-	}
+.squashtm-comparison-step-text+.squashtm-comparison-step-text {
+	margin-top: 4px;
+}
 
-	.squashtm-comparison-status {
-		flex: 0 0 auto;
-	}
+.squashtm-comparison-step-label {
+	color: #777;
+	font-weight: 600;
+}
 
-	.squashtm-comparison-name {
-		flex: 1 1 100%;
-		white-space: normal;
-	}
-
-	.squashtm-comparison-type {
-		margin-left: 0;
-	}
-
-	.squashtm-comparison-path,
-	.squashtm-comparison-differences {
-		margin-left: 0;
-	}
+.squashtm-comparison-table .squashtm-comparison-empty>td {
+	padding: 14px;
+	color: #777;
+	text-align: center;
 }
 
 /* ==========================================================
    FILTRES DE LA LISTE DE COMPARAISON
-   (même structure que la barre de filtres du plugin CarPooling)
    ========================================================== */
 
 .squashtm-comparison-header {

@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     /*   
-     * ============== SELECTION DU FICHIER =================
+     * ========= SELECTION DU FICHIER ===========
      */
 
     if (fileInput) {
@@ -67,9 +67,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     /*
-     * ==========================================================
-     * GLISSER-DEPOSER
-     * ==========================================================
+     * =========== GLISSER-DEPOSER =============
      */
 
     dropZone.addEventListener("dragover", function(event) {
@@ -157,13 +155,13 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     /*
-     * ============== SOUMISSION POUR ANALYSE ==============
+     * ========== SOUMISSION POUR ANALYSE ==========
      */
 
     if (importForm) {
         importForm.addEventListener("submit", function(event) {
 
-            
+
             if ((importAction && importAction.value === "true")
                 || (cancelAnalysisAction && cancelAnalysisAction.value === "true")
                 || (loadAnalysisAction && loadAnalysisAction.value === "true")) {
@@ -204,7 +202,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     /*
-     * ============== ANALYSE EN ARRIERE-PLAN + BARRE DE PROGRESSION ==============
+     * ========= ANALYSE EN ARRIERE-PLAN + BARRE DE PROGRESSION ==========
      */
 
     var analysisRunning = false;
@@ -474,7 +472,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     /*
-     * ============== AFFICHAGE DE LA SYNTHESE ==============
+     * ========== AFFICHAGE DE LA SYNTHESE ============
      */
 
     function showAnalysisSummary() {
@@ -502,7 +500,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     /*
-     * ============== CONFIRMER L'IMPORTATION ==============
+     * ========== CONFIRMER L'IMPORTATION ============
      */
 
     if (confirmImportButton) {
@@ -526,24 +524,11 @@ document.addEventListener("DOMContentLoaded", function() {
                 });
 
                 selectedComparisonIndexesInput.value = selectedIndexes.join(",");
+            }
 
-                var selectionError = document.getElementById("squashTmComparisonSelectionError");
-                var hasCheckboxes = document.querySelectorAll(".squashtm-comparison-select").length > 0;
-
-                if (hasCheckboxes) {
-                    if (selectedIndexes.length === 0) {
-                        event.preventDefault();
-
-                        if (selectionError) {
-                            selectionError.style.display = "block";
-                        }
-                        return;
-                    }
-
-                    if (selectionError) {
-                        selectionError.style.display = "none";
-                    }
-                }
+            if (confirmImportButton.disabled) {
+                event.preventDefault();
+                return;
             }
 
             if (importAction) {
@@ -561,7 +546,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     /*
-     * ============== ANNULER L'ANALYSE ==============
+     * =========== ANNULER L'ANALYSE ============
      */
 
 
@@ -587,7 +572,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
 
     /* 
-     * ================ ANNULER ==================
+     * ========= ANNULER ==========
      */
 
     cancelButton.addEventListener("click", function() {
@@ -596,7 +581,7 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     /* 
-     * =================  MODIFICATION DU NOM DU PROJET =========================
+     * ========  MODIFICATION DU NOM DU PROJET ========
      */
 
     projectName.addEventListener("input", function() {
@@ -605,7 +590,7 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     /*  
-     * ==========  VALIDATION DU FORMULAIRE ====================
+     * ======  VALIDATION DU FORMULAIRE ==========
      */
 
     function validateForm() {
@@ -618,7 +603,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     /*   
-     * ===============  REMISE À L'ÉTAT INITIAL =========================
+     * ==========  REMISE À L'ÉTAT INITIAL ============
      */
 
     function resetImportForm() {
@@ -649,7 +634,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     /*
-     * ============== INITIALISATION DE L'AFFICHAGE ==============
+     * ========= INITIALISATION DE L'AFFICHAGE ===========
      */
 
     if (importForm) {
@@ -677,7 +662,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     /*
-     * ============== AFFICHAGE DU SUIVI DE L'IMPORTATION ==============
+     * ========== AFFICHAGE DU SUIVI DE L'IMPORTATION ===========
      */
 
     function showImportProgressOnly() {
@@ -688,7 +673,7 @@ document.addEventListener("DOMContentLoaded", function() {
         progressContainer.style.display = "block";
     }
 
-    
+
     var finishButton = document.getElementById("squashTmReportFinishButton");
     var importReport = document.getElementById("squashTmImportReport");
 
@@ -698,7 +683,7 @@ document.addEventListener("DOMContentLoaded", function() {
             if (importReport) {
                 importReport.style.display = "none";
             }
-			
+
             resetImportForm();
 
             if (progressContainer) {
@@ -725,6 +710,25 @@ document.addEventListener("DOMContentLoaded", function() {
         $(document).ready(function($) {
 
             var syncing = false;
+
+            function updateConfirmButtonState() {
+
+                var button = document.getElementById("squashTmConfirmImportButton");
+
+                if (!button) {
+                    return;
+                }
+
+                if (button.getAttribute("data-existing-project") !== "true") {
+                    button.disabled = false;
+                    return;
+                }
+
+                var newCount = parseInt(button.getAttribute("data-new-count"), 10) || 0;
+                var checkedCount = document.querySelectorAll(".squashtm-comparison-select:checked").length;
+
+                button.disabled = !(newCount > 0 || checkedCount > 0);
+            }
 
             function getPanel() {
                 return $("#squashTmFilters");
@@ -907,15 +911,20 @@ document.addEventListener("DOMContentLoaded", function() {
                 var on = readSwitch("squashTmSelectAll");
 
                 getVisibleRows().find(".squashtm-comparison-select").prop("checked", on);
+
+                updateConfirmButtonState();
             });
 
             $(document).on("change", ".squashtm-comparison-select", function() {
                 updateSelectAllState();
+                updateConfirmButtonState();
             });
 
             if (getPanel().length) {
                 applyFilters();
             }
+
+            updateConfirmButtonState();
         });
     }(window.jQuery);
 
