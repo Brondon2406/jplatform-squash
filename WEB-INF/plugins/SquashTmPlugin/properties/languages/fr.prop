@@ -141,6 +141,7 @@ jcmsplugin.squashtm.app.import.report.error-description: Éléments qui n'ont pa
 jcmsplugin.squashtm.app.import.report.error-details: Détails des erreurs
 jcmsplugin.squashtm.app.import.report.finish: Terminer
 jcmsplugin.squashtm.app.import.report.download: Télécharger le module
+jcmsplugin.squashtm.app.import.report.download.upload: Télécharger la version à jour du module
 jcmsplugin.squashtm.app.import.report.download.loading: Préparation du fichier..
 jcmsplugin.squashtm.app.import.report.download.error: Impossible de télécharger le fichier depuis Squash TM.
 
