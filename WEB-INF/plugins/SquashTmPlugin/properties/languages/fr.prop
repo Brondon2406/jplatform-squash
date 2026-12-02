@@ -7,7 +7,6 @@ jcmsplugin.squashtm.app.title: Squash TM
 jcmsplugin.squashtm.app.dashboard.title: Dashboard
 jcmsplugin.squashtm.app.importfiles.title: Import Excel
 jcmsplugin.squashtm.app.exportfiles.title: Export Projets
-jcmsplugin.squashtm.cache.enabled: Activer le cache de données
 jcmsplugin.squashtm.authenticate.error.squashtm-api-not-available: L'api de Squash TM est injoignable. Veuillez vérifier votre connexion internet.
 
 
@@ -36,13 +35,15 @@ jcmsplugin.squashtm.app.import.template.download: Télécharger le modèle
 
 #PROPIETES
 jcmsplugin.squashtm.provider.app.auth.domain-name.url: Nom de domaine Squash TM
-jcmsplugin.squashtm.provider.app.auth.redirect.urlSite: URI de redirection
+#jcmsplugin.squashtm.provider.app.auth.redirect.urlSite: URI de redirection
 jcmsplugin.squashtm.provider.authentication-mode: Mode d'authentification
 jcmsplugin.squashtm.provider.authentication-mode.basic: Login/Mot de passe
 jcmsplugin.squashtm.provider.authentication-mode.token: Token
 jcmsplugin.squashtm.provider.authentication-mode.help: <ul><li><span style="color:#c7254e;">Login/Mot de passe:</span>&nbsp;l'utilisateur devra s'authentifier en renseignant ses paramètres <strong>"Nom d'utilisateur"</strong> et <strong>"Mot de passe"</strong></li><li><span style="background-color:#f9f2f4;color:#c7254e;">Token:</span>&nbsp;l'utilisateur sera directement connecté via son <strong>"Token"</strong> d'authentification</li></ul>
 jcmsplugin.squashtm.provider.authentication-mode.description:  <ul><li><span style="color:#c7254e;">Login/Mot de passe:</span>&nbsp;l'utilisateur devra s'authentifier en renseignant ses paramètres <strong>"Nom d'utilisateur"</strong> et <strong>"Mot de passe"</strong></li><li><span style="background-color:#f9f2f4;color:#c7254e;">Token:</span>&nbsp;l'utilisateur sera directement connecté via une   <strong>"Clé"</strong> d'authentification.</li></ul>
-
+jcmsplugin.squashtm.cache.enabled: Activer le cache de données
+jcmsplugin.squashtm.dashboard.cache.minutes: Durée de conservation des données du dashboard (en minutes)
+jcmsplugin.squashtm.dashboard.cache.minutes.help: Entrez un entier supérieur ou égal à 1.
 jcmsplugin.squashtm.msg.cannot-connect-to-squash: Impossible de se connecter à Squash TM. Veuillez vérifier la configuration.
 jcmsplugin.squashtm.error.configured: Le module Squash TM n'est pas correctement configuré. Veuillez contacter votre Administrateur.
 jcmsplugin.squashtm.signin-please: Vous n'êtes pas connecté(e) à Squash TM. Veuillez vous identifier.

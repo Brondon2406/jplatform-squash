@@ -43,6 +43,7 @@ import com.google.gson.JsonObject;
 import com.jalios.jcms.Channel;
 
 import co.kozao.jcmsplugin.squashtm.model.dashboard.DashboardFilter;
+import co.kozao.jcmsplugin.squashtm.SquashTmManager;
 import co.kozao.jcmsplugin.squashtm.model.dashboard.DashboardDataSet;
 import co.kozao.jcmsplugin.squashtm.model.dashboard.TestExecution;
 import co.kozao.jcmsplugin.squashtm.model.dashboard.TestExecutionRow;
@@ -63,9 +64,10 @@ public class SquashTmDashboardService {
 	private static final int DEFAULT_CACHE_MINUTES = 10;
 	private static final String UNDEFINED = "UNDEFINED";
 
-	private static final Set<String> PENDING_TESTEXECUTION = new HashSet<String>(Arrays.asList("READY", "RUNNING", "NOT_RUN"));
-	private static final Set<String> SUCCESS_TESTEXECUTION  = new HashSet<String>(Arrays.asList("SUCCESS", "SETTLED"));
-	private static final Set<String> FAILED_TESTEXECUTION  = new HashSet<String>(Arrays.asList("FAILURE", "ERROR"));
+	private static final Set<String> PENDING_TESTEXECUTION = new HashSet<String>(
+			Arrays.asList("READY", "RUNNING", "NOT_RUN"));
+	private static final Set<String> SUCCESS_TESTEXECUTION = new HashSet<String>(Arrays.asList("SUCCESS", "SETTLED"));
+	private static final Set<String> FAILED_TESTEXECUTION = new HashSet<String>(Arrays.asList("FAILURE", "ERROR"));
 
 	private static final Cache<String, DashboardDataSet> CACHE = CacheBuilder.newBuilder().maximumSize(60).build();
 	private static final ConcurrentMap<String, Object> LOCKS = new ConcurrentHashMap<String, Object>();
@@ -363,10 +365,11 @@ public class SquashTmDashboardService {
 		long requestedAt = System.currentTimeMillis();
 
 		String key = owner + "|" + kind.name();
+		boolean useCache = SquashTmManager.isCacheEnable();
 
 		DashboardDataSet cached = CACHE.getIfPresent(key);
 
-		if (!refresh && cached != null && !isExpired(cached)) {
+		if (useCache && !refresh && cached != null && !isExpired(cached)) {
 			return cached.asCached();
 		}
 
@@ -376,7 +379,7 @@ public class SquashTmDashboardService {
 
 			cached = CACHE.getIfPresent(key);
 
-			if (!refresh && cached != null && !isExpired(cached)) {
+			if (useCache && !refresh && cached != null && !isExpired(cached)) {
 				return cached.asCached();
 			}
 
@@ -385,7 +388,9 @@ public class SquashTmDashboardService {
 			}
 
 			DashboardDataSet fresh = doLoad(kind);
-			CACHE.put(key, fresh);
+			if (useCache) {
+				CACHE.put(key, fresh);
+			}
 			return fresh;
 		}
 	}

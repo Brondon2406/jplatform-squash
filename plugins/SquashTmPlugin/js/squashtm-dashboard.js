@@ -5,7 +5,7 @@
 
     var PALETTE = ["#33446B", "#4F7CAC", "#7FA7C9", "#6BA583", "#E0A458", "#C8553D", "#8E6C8A", "#6B7B8C"];
 
-    
+
     var VALUE_COLORS = {
         UNDEFINED: "#A0A8B5",
         APPROVED: "#3E8E5A", SUCCESS: "#3E8E5A", SETTLED: "#6BA583", FINISHED: "#3E8E5A",
@@ -18,7 +18,7 @@
         READY: "#A0A8B5", NOT_RUN: "#A0A8B5"
     };
 
-    
+
     var TIMELINE_VISIBLE = 4;
 
     var MULTI_FILTERS = ["projects", "authors", "reqStatus", "criticality", "category", "tcStatus", "importance",
@@ -1128,8 +1128,16 @@
         this.root.classList.add("is-loading");
         this.root.setAttribute("aria-busy", "true");
 
+        clearTimeout(this.wavesTimer);
+
         if (this.firstLoad || refresh) {
             this.showWaves();
+        } else {
+            this.wavesTimer = setTimeout(function() {
+                if (id === self.requestId) {
+                    self.showWaves();
+                }
+            }, 600);
         }
 
         var url = this.endpoint + "?op=data&" + this.query(refresh ? { refresh: "true" } : {});
@@ -1161,6 +1169,7 @@
             if (id === self.requestId) {
                 self.root.classList.remove("is-loading");
                 self.root.removeAttribute("aria-busy");
+                clearTimeout(self.wavesTimer);
                 self.hideWaves();
             }
         });

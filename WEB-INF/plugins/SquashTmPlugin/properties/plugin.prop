@@ -25,4 +25,5 @@ jcmsplugin.squashtm.provider.authentication-mode.default: BASIC
 jcmsplugin.squashtm.properties.app.sidebar.icon.chooser-image: plugins/SquashTmPlugin/images/Squashtm64.png
 
 # Dashboard : durée (en minutes) de conservation des données Squash TM en mémoire
+jcmsplugin.squashtm.cache.enabled.boolean: true
 jcmsplugin.squashtm.dashboard.cache.minutes: 10
