@@ -1,9 +1,3 @@
-/*
- * Dashboard Squash TM : filtres, indicateurs, graphiques et tableaux.
- *
- * Les données sont demandées à dashboardData.jsp (JSON). Aucun composant
- * externe n'est nécessaire : les graphiques sont dessinés en HTML / SVG.
- */
 (function() {
     "use strict";
 
@@ -80,6 +74,101 @@
         return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
     }
 
+    /*
+     * Dates du contrôle Jalios : le champ affiche la date au format de
+     * l'utilisateur (ex. dd/MM/yyyy) alors que le dashboard travaille en ISO.
+     */
+    function formatDatePattern(iso, pattern) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+
+        if (!m) {
+            return "";
+        }
+
+        return pattern.replace(/y+|M+|d+/g, function(token) {
+            var c = token.charAt(0);
+
+            if (c === "y") {
+                return token.length === 2 ? m[1].slice(2) : m[1];
+            }
+
+            if (c === "M") {
+                return token.length >= 2 ? m[2] : String(parseInt(m[2], 10));
+            }
+
+            return token.length >= 2 ? m[3] : String(parseInt(m[3], 10));
+        });
+    }
+
+    function parseDatePattern(text, pattern) {
+        text = (text || "").trim();
+
+        if (!text) {
+            return "";
+        }
+
+        var order = [];
+        var source = "";
+        var re = /y+|M+|d+|[^yMd]+/g;
+        var part;
+
+        while ((part = re.exec(pattern)) !== null) {
+            var c = part[0].charAt(0);
+
+            if (c === "y") {
+                order.push("y");
+                source += "(\\d{4}|\\d{2})";
+            } else if (c === "M") {
+                order.push("M");
+                source += "(\\d{1,2})";
+            } else if (c === "d") {
+                order.push("d");
+                source += "(\\d{1,2})";
+            } else {
+                source += part[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            }
+        }
+
+        var year;
+        var month;
+        var day;
+        var iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+
+        if (iso) {
+            year = iso[1];
+            month = iso[2];
+            day = iso[3];
+        } else {
+            var match = new RegExp("^" + source + "$").exec(text);
+
+            if (!match) {
+                return null;
+            }
+
+            for (var i = 0;i < order.length;i++) {
+                if (order[i] === "y") {
+                    year = match[i + 1];
+                } else if (order[i] === "M") {
+                    month = match[i + 1];
+                } else {
+                    day = match[i + 1];
+                }
+            }
+
+            if (year.length === 2) {
+                year = "20" + year;
+            }
+        }
+
+        var check = new Date(+year, +month - 1, +day);
+
+        if (check.getFullYear() !== +year || check.getMonth() !== +month - 1 || check.getDate() !== +day) {
+            return null;
+        }
+
+        return year + "-" + pad(+month) + "-" + pad(+day);
+    }
+
     function Dashboard(root) {
         this.root = root;
         this.endpoint = root.getAttribute("data-endpoint");
@@ -101,6 +190,7 @@
         }
 
         this.lang = document.documentElement.lang || navigator.language || "fr";
+        this.datePattern = root.getAttribute("data-date-pattern") || "dd/MM/yyyy";
     }
 
     Dashboard.prototype.t = function(key, fallback) {
@@ -185,7 +275,6 @@
                 }
             }
         } catch (e) {
-            // stockage indisponible : filtres par défaut
         }
     };
 
@@ -258,6 +347,9 @@
                 fields[i].value = s[name];
             }
         }
+
+        // Champs de date Jalios (Du / Au) : affichage au format de l'utilisateur
+        this.syncDateInputs();
 
         var groups = root.querySelectorAll("[data-scope-group]");
         for (i = 0;i < groups.length;i++) {
@@ -443,10 +535,6 @@
         var self = this;
         var root = this.root;
 
-        // ==========================================================
-        // INTERRUPTEURS JALIOS
-        // ==========================================================
-
         function readSwitch(name) {
 
             var $inputs = window.jQuery(root).find("input[name='" + name + "']");
@@ -459,11 +547,62 @@
             return $inputs.filter("[type='checkbox']").is(":checked");
         }
 
-        // ==========================================================
-        // AFFICHAGE DES FILTRES
-        // ==========================================================
+        window.jQuery(root).on("change dp.change changeDate focusout", "[data-date-field] input", function() {
+            self.onDateInput(this, false);
+        });
 
-        // Switch principal : afficher ou masquer tous les filtres
+        window.jQuery(root).on("keydown", "[data-date-field] input", function(event) {
+            if (event.which === 13) {
+                self.onDateInput(this, false);
+            }
+        });
+
+        if (this.dateWatch) {
+            window.clearInterval(this.dateWatch);
+        }
+
+        var firstTick = true;
+
+        this.dateWatch = window.setInterval(function() {
+            if (!document.body.contains(root)) {
+                window.clearInterval(self.dateWatch);
+                return;
+            }
+
+            if (firstTick) {
+                firstTick = false;
+                self.syncDateInputs();
+                return;
+            }
+
+            var names = ["dateFrom", "dateTo"];
+
+            for (var n = 0;n < names.length;n++) {
+                var watched = self.dateInputOf(names[n]);
+
+                if (!watched) {
+                    continue;
+                }
+
+                self.hookDatePicker(watched);
+
+                if (watched.value === self.dateSeen[names[n]]) {
+                    continue;
+                }
+
+                // Champ encore actif (calendrier ouvert ou saisie au clavier) :
+                // on n'applique que si une date complète (année sur 4 chiffres) est présente.
+                if (document.activeElement === watched && !/\d{4}/.test(watched.value) && watched.value !== "") {
+                    continue;
+                }
+
+                self.dateSeen[names[n]] = watched.value;
+                self.onDateInput(watched, true);
+            }
+
+            self.applyDateBounds();
+        }, 150);
+
         window.jQuery(root).on("change", ".sqd-filter-toggle", function() {
 
             var on = readSwitch("sqdToggleFilters");
@@ -476,7 +615,6 @@
 
         });
 
-        // Switch secondaire : afficher ou masquer les filtres avancés
         window.jQuery(root).on("change", ".sqd-advanced-toggle", function() {
 
             var on = readSwitch("sqdToggleAdvancedFilters");
@@ -488,10 +626,6 @@
             }
 
         });
-
-        // ==========================================================
-        // CLICS
-        // ==========================================================
 
         root.addEventListener("click", function(event) {
             var target = event.target;
@@ -555,6 +689,10 @@
                 if (target.checked) {
                     self.onSegment("preset", target.value);
                 }
+
+            } else if (target.closest && target.closest("[data-date-field]")) {
+
+                self.onDateInput(target, false);
 
             } else if (target.hasAttribute("data-multi-key")) {
                 var key = target.getAttribute("data-multi-key");
@@ -644,6 +782,156 @@
         this.changed();
     };
 
+    Dashboard.prototype.syncDateInputs = function() {
+        var names = ["dateFrom", "dateTo"];
+
+        this.dateSeen = this.dateSeen || {};
+
+        for (var i = 0;i < names.length;i++) {
+            var input = this.dateInputOf(names[i]);
+
+            if (input) {
+                var text = formatDatePattern(this.state[names[i]], this.datePattern);
+
+                if (input.value !== text) {
+                    input.value = text;
+
+                    if (input._flatpickr) {
+                        input._flatpickr.setDate(text, false);
+                    }
+                }
+
+                this.dateSeen[names[i]] = text;
+            }
+        }
+
+        this.applyDateBounds();
+    };
+
+    /*
+     * Empêche le croisement des dates : le calendrier « Du » n'autorise pas
+     * de date après « Au », et le calendrier « Au » pas de date avant « Du »
+     * (bornes incluses). Sans date dans l'autre champ, aucune borne.
+     */
+    Dashboard.prototype.applyDateBounds = function() {
+        var rules = [
+            { name: "dateFrom", option: "maxDate", limit: this.state.dateTo },
+            { name: "dateTo", option: "minDate", limit: this.state.dateFrom }
+        ];
+
+        for (var i = 0;i < rules.length;i++) {
+            var input = this.dateInputOf(rules[i].name);
+            var fp = input ? input._flatpickr : null;
+
+            if (!fp) {
+                continue;
+            }
+
+            var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(rules[i].limit || "");
+            var key = m ? rules[i].limit : "";
+
+            if (input._sqdBound === key) {
+                continue;
+            }
+
+            input._sqdBound = key;
+            fp.set(rules[i].option, m ? new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10)) : undefined);
+        }
+    };
+
+    /*
+     * Applique le filtre dès le choix d'une date dans le calendrier
+     * (sans attendre la sortie du champ de saisie).
+     */
+    Dashboard.prototype.hookDatePicker = function(input) {
+        var self = this;
+
+        if (input._sqdHooked) {
+            return;
+        }
+
+        var fp = input._flatpickr;
+
+        if (!fp || !fp.config) {
+            return;
+        }
+
+        input._sqdHooked = true;
+
+        var apply = function() {
+            window.setTimeout(function() {
+                self.dateSeen = self.dateSeen || {};
+                var holder = input.closest ? input.closest("[data-date-field]") : null;
+
+                if (holder) {
+                    self.dateSeen[holder.getAttribute("data-date-field")] = input.value;
+                }
+
+                self.onDateInput(input, true);
+            }, 0);
+        };
+
+        var hooks = ["onChange", "onValueUpdate", "onClose"];
+
+        for (var h = 0;h < hooks.length;h++) {
+            if (!Array.isArray(fp.config[hooks[h]])) {
+                fp.config[hooks[h]] = fp.config[hooks[h]] ? [fp.config[hooks[h]]] : [];
+            }
+
+            fp.config[hooks[h]].push(apply);
+        }
+    };
+
+    Dashboard.prototype.dateInputOf = function(name) {
+        var holder = this.root.querySelector("[data-date-field='" + name + "']");
+
+        if (!holder) {
+            return null;
+        }
+
+        return holder.querySelector("input:not([type='hidden']):not([type='button']):not([type='submit']):not([type='checkbox']):not([type='radio'])");
+    };
+
+    Dashboard.prototype.onDateInput = function(input, soft) {
+        var holder = input.closest ? input.closest("[data-date-field]") : null;
+
+        if (!holder) {
+            return;
+        }
+
+        var name = holder.getAttribute("data-date-field");
+
+        if (input !== this.dateInputOf(name)) {
+            return;
+        }
+
+        var iso = parseDatePattern(input.value, this.datePattern);
+
+        if (iso === null) {
+            if (!soft) {
+                input.value = formatDatePattern(this.state[name], this.datePattern);
+            }
+            return;
+        }
+
+        if (iso === this.state[name]) {
+            return;
+        }
+
+        // Saisie au clavier : on refuse une date qui croiserait l'autre champ.
+        if ((name === "dateFrom" && iso && this.state.dateTo && iso > this.state.dateTo) ||
+            (name === "dateTo" && iso && this.state.dateFrom && iso < this.state.dateFrom)) {
+            if (!soft) {
+                input.value = formatDatePattern(this.state[name], this.datePattern);
+            }
+            return;
+        }
+
+        this.state[name] = iso;
+        this.state.preset = "custom";
+        this.changed();
+    };
+
     Dashboard.prototype.applyPreset = function(preset) {
         var today = new Date();
 
@@ -690,7 +978,6 @@
         this.persist();
 
         if (keepControls) {
-            // Évite de recréer les cases à cocher pendant la saisie.
             this.renderChips();
             this.updateMultiSummaries();
         } else {
@@ -787,7 +1074,6 @@
         return this.fetchJson(this.endpoint + "?op=projects").then(function(json) {
             self.projects = json.projects || [];
 
-            // Retire les projets sélectionnés qui ne sont plus accessibles.
             var known = {};
             for (var i = 0;i < self.projects.length;i++) {
                 known[String(self.projects[i].id)] = true;
@@ -801,7 +1087,6 @@
         });
     };
 
-    // Affiche l'animation Jalios "loading waves" dans la zone prévue de la JSPF.
     Dashboard.prototype.showWaves = function() {
         var box = this.root.querySelector('[data-role="waves"]');
 
@@ -951,7 +1236,6 @@
         this.fillSection(body, "campaigns", data.campaigns, this.fillCampaigns);
     };
 
-    // Renseigne les cellules KPI de la JSPF (data-kpi = clé du JSON, data-format = number | percent).
     Dashboard.prototype.fillKpis = function(body, data) {
         var k = data.kpis || {};
         var box = body.querySelector('[data-role="kpis"]');
@@ -982,7 +1266,6 @@
         }
     };
 
-    // Affiche / masque une section de la JSPF et appelle la fonction qui la remplit.
     Dashboard.prototype.fillSection = function(body, key, data, filler, extra) {
         var section = body.querySelector('[data-section="' + key + '"]');
 
@@ -1007,7 +1290,6 @@
         }
     };
 
-    // Place le graphique dans le panneau [data-panel] de la JSPF.
     Dashboard.prototype.fillPanel = function(section, name, html) {
         var box = section.querySelector('[data-panel="' + name + '"] [data-role="chart"]');
 
@@ -1465,7 +1747,6 @@
         this.showWaves();
 
         this.loadProjects().catch(function() {
-            // Les projets seront aussi déductibles des erreurs de chargement principales.
         }).then(function() {
             self.load(false);
         });
@@ -1473,8 +1754,6 @@
 
     var MAIN_FILL_CLASS = "sqd-main-fill";
 
-    // Colore tous les conteneurs parents du dashboard, jusqu'à la racine de l'application
-    // (celle qui contient aussi la sidebar), pour que le fond couvre toute la zone principale.
     function markMainContainers(root) {
         var node = root.parentElement;
 
@@ -1484,7 +1763,6 @@
         }
     }
 
-    // Retire le fond quand une autre vue (import, administration) est affichée.
     function clearMainContainers() {
         var marked = document.querySelectorAll("." + MAIN_FILL_CLASS);
 
@@ -1517,7 +1795,6 @@
         init();
     }
 
-    // La vue peut être injectée après coup par le rafraîchissement AJAX de JCMS.
     if (window.MutationObserver) {
         new MutationObserver(function() {
             init();

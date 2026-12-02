@@ -13,9 +13,10 @@
 
     final String sqdDataUrl = dashboardHandler.getDataUrl(request.getContextPath());
     final String sqdI18nAttribute = dashboardHandler.getI18nAttribute();
+    final String sqdDatePattern = dashboardHandler.getDatePattern();
 %>
 
-<div id="squashTmDashboard" class="squashtm-dashboard" data-endpoint="<%= sqdDataUrl %>" data-i18n="<%= sqdI18nAttribute %>">
+<div id="squashTmDashboard" class="squashtm-dashboard" data-endpoint="<%= sqdDataUrl %>" data-i18n="<%= sqdI18nAttribute %>" data-date-pattern="<%= sqdDatePattern %>">
 
 	<div class="sqd-header">
 		<div>
@@ -91,16 +92,29 @@
 
 				
 				<div class="sqd-field sqd-field-dates">
-					<span class="sqd-label"><%= glp("jcmsplugin.squashtm.dashboard.filter.from") %> / <%= glp("jcmsplugin.squashtm.dashboard.filter.to") %></span>
 					<div class="sqd-dates">
-						<input type="date" class="form-control" data-field="dateFrom" aria-label="<%= glp("jcmsplugin.squashtm.dashboard.filter.from") %>">
-						<input type="date" class="form-control" data-field="dateTo" aria-label="<%= glp("jcmsplugin.squashtm.dashboard.filter.to") %>">
+						<div class="sqd-date-item">
+							<span class="sqd-label"><%= glp("jcmsplugin.squashtm.dashboard.filter.from") %></span>
+							<div class="sqd-date" data-date-field="dateFrom">
+								<jalios:field name="dateFrom" label="" css="sqd-date-control">
+									<jalios:control type="<%= ControlType.DATE %>" />
+								</jalios:field>
+							</div>
+						</div>
+						<div class="sqd-date-item">
+							<span class="sqd-label"><%= glp("jcmsplugin.squashtm.dashboard.filter.to") %></span>
+							<div class="sqd-date" data-date-field="dateTo">
+								<jalios:field name="dateTo" label="" css="sqd-date-control">
+									<jalios:control type="<%= ControlType.DATE %>" />
+								</jalios:field>
+							</div>
+						</div>
 					</div>
 				</div>
 
 			</div>
 
-			
+
 			<div class="sqd-advanced" data-role="advanced">
 			
 			    <div class="sqd-advanced-toolbar">

@@ -26,7 +26,6 @@ public class SquashTmDashboardHandler extends JcmsFormHandler {
 
 	private static final Logger LOGGER = Logger.getLogger(SquashTmDashboardHandler.class);
 
-
 	private String op;
 	private String dataset;
 
@@ -38,11 +37,9 @@ public class SquashTmDashboardHandler extends JcmsFormHandler {
 	private String tcCoverage = DashboardFilter.COVERAGE_ALL;
 	private String automatable = "ALL";
 
-	
 	private String dateFromStr;
 	private String dateToStr;
 
-	
 	private String dateFrom;
 	private String dateTo;
 
@@ -63,7 +60,6 @@ public class SquashTmDashboardHandler extends JcmsFormHandler {
 	private String limit;
 	private boolean refresh;
 
-
 	private SquashTmManager getManager() {
 		return SquashTmManager.getInstance();
 	}
@@ -79,18 +75,14 @@ public class SquashTmDashboardHandler extends JcmsFormHandler {
 		return getManager().newDashboardService(member);
 	}
 
-	
 	public DashboardFilter buildFilter() {
-		
-		
+
 		String fromParam = Util.notEmpty(dateFrom) ? dateFrom : toIsoDay(dateFromStr);
 		String toParam = Util.notEmpty(dateTo) ? dateTo : toIsoDay(dateToStr);
-
 
 		return DashboardFilter.fromRequest(request);
 	}
 
-	
 	private String toIsoDay(String value) {
 		if (Util.isEmpty(value)) {
 			return null;
@@ -100,7 +92,7 @@ public class SquashTmDashboardHandler extends JcmsFormHandler {
 			Date parsed = dayFormat.parse(value.trim());
 			return new SimpleDateFormat(SquashTmConstants.DATE_FORMAT_ISO_DAY).format(parsed);
 		} catch (ParseException e) {
-			
+
 			if (value.trim().matches("\\d{4}-\\d{2}-\\d{2}")) {
 				return value.trim();
 			}
@@ -109,7 +101,6 @@ public class SquashTmDashboardHandler extends JcmsFormHandler {
 		}
 	}
 
-
 	public String getProjectsJson() throws IOException {
 		SquashTmDashboardService service = newService();
 		JsonObject json = new JsonObject();
@@ -117,14 +108,12 @@ public class SquashTmDashboardHandler extends JcmsFormHandler {
 		return json.toString();
 	}
 
-	
 	public String getDashboardJson() throws IOException {
 		SquashTmDashboardService service = newService();
 		DashboardFilter filter = buildFilter();
 		return service.buildDashboard(filter).toString();
 	}
 
-	
 	public String getExportCsv() throws IOException {
 		SquashTmDashboardService service = newService();
 		DashboardFilter filter = buildFilter();
@@ -136,6 +125,17 @@ public class SquashTmDashboardHandler extends JcmsFormHandler {
 		return "squashtm-" + name + ".csv";
 	}
 
+	public String getDatePattern() {
+		try {
+			DateFormat format = channel.getDateFormat(userLang);
+			if (format instanceof SimpleDateFormat) {
+				return ((SimpleDateFormat) format).toPattern();
+			}
+		} catch (Exception e) {
+			LOGGER.warn("Impossible de lire le format de date de l'utilisateur", e);
+		}
+		return "dd/MM/yyyy";
+	}
 
 	public String getDataUrl(String contextPath) {
 		return contextPath + "/plugins/SquashTmPlugin/jsp/dashboard/dashboardData.jsp";
@@ -152,7 +152,6 @@ public class SquashTmDashboardHandler extends JcmsFormHandler {
 		}
 		return SquashTmUtils.escapeHtml(i18n.toString());
 	}
-
 
 	public String getOp() {
 		return op;
